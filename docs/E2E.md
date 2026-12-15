@@ -15,7 +15,9 @@ pnpm test:e2e --dsh-version 0.2.2-rc.1 --scenario split-open-refresh-close --out
 pnpm test:e2e --dsh-version 0.2.2-rc.1 --suite full --output /tmp/ccm-full
 ```
 
-`--dsh-version` 必须是精确版本，不接受 `latest` 或版本范围。测试会在临时目录安装指定 DSH，构建插件并打成 npm tarball，安装到临时 `DSH_HOME` 的 Web profile，使用随机本地端口启动真实宿主，然后运行无头 Chrome。原有会话和个人 profile 不参与测试。完成或失败后关闭浏览器、宿主及其子进程。
+`--dsh-version` 必须是精确版本，不接受 `latest` 或版本范围。测试在临时目录复制当前源码，再安装依赖、构建和打包，避免重写开发 profile 可能正在使用的工作树 `lib/`。测试将 tarball 安装到临时 `DSH_HOME` 的 Web profile，使用随机本地端口启动独立宿主，并运行无头 Chrome。完成或失败后关闭浏览器、宿主及其子进程。
+
+手动桌面验收也使用独立应用进程、临时 `DSH_HOME`、独立 Electron 用户数据目录和独立端口。只在测试 profile 内安装插件，退出时按该次启动记录的进程确认应用与 Host 均已结束。
 
 已有对应版本的 DSH 时，可通过绝对路径 `CCM_DSH_BIN` 复用；实际版本必须严格匹配。`CCM_BROWSER_CHANNEL` 默认 `chrome`，也接受已经安装的 `chromium`。浏览器和被测宿主不继承 GitHub、E2B 或模型 API key。高级参数 `--repo /绝对路径` 可指定隔离的目标源码副本。
 
@@ -27,6 +29,7 @@ pnpm test:e2e --dsh-version 0.2.2-rc.1 --suite full --output /tmp/ccm-full
 | --- | --- | --- |
 | `sidebar-mounted` | 是 | 插件侧栏、合成会话和布局尺寸 |
 | `title-rename` | 是 | 标题 Enter 保存、Esc 取消、侧栏同步 |
+| `session-header-menu-toggle` | 是 | 会话标题栏开关、原生更多恢复、右侧面板更多可用 |
 | `fork-tree-and-collapse` | 是 | 真实 fork、父子树、折叠摘要 |
 | `split-open-refresh-close` | 是 | 两屏身份、尺寸、刷新恢复和关闭 |
 | `theme-light-and-dark` | 是 | 深浅主题令牌、可见性与截图证据 |

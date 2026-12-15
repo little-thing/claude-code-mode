@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, realpath, lstat, copyFile } from 'node:fs/promises'
+import { cp, mkdtemp, mkdir, readFile, readdir, writeFile, rm, realpath, lstat, copyFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -13,6 +13,11 @@ const TOOL_ROOT = dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = resolve(TOOL_ROOT, '../..')
 const MAX_COMMAND_OUTPUT = 2 * 1024 * 1024
 const forciblyStopped = new WeakSet()
+const SNAPSHOT_INPUTS = [
+  'src', 'test', 'reference', 'docs', 'build.mjs', 'package.json', 'pnpm-lock.yaml',
+  'pnpm-workspace.yaml', 'cordis.patch.yml', 'skin.json', 'LICENSE', 'README.md',
+  'README_ZH.md', 'CHANGELOG.md', 'CHANGELOG_ZH.md', 'THIRD_PARTY_NOTICES.md',
+]
 
 function exactVersion(version) {
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version) || semver.valid(version) !== version) {
@@ -240,15 +245,16 @@ export function summarizeScenarios(scenarios) {
 
 export async function verify(options) {
   validateOptions(options)
-  const { repo, output: outputDir, dshVersion, regression, onlyRegression, scenario, suite = 'core' } = options
+  const { repo: sourceRepo, output: outputDir, dshVersion, regression, onlyRegression, scenario, suite = 'core' } = options
   const selected = selectScenarios(options)
-  const regressions = scenario ? [] : onlyRegression ? [regression] : [...new Set([...(await discoverRegressions(repo)), ...(regression ? [regression] : [])])].sort()
+  const regressions = scenario ? [] : onlyRegression ? [regression] : [...new Set([...(await discoverRegressions(sourceRepo)), ...(regression ? [regression] : [])])].sort()
   const scenePlan = [
     ...selected,
     ...regressions.map(path => ({ id: `regression:${path}`, feature: 'issue-regression', platform: 'web', parityIds: [], regression: path })),
   ]
   await mkdir(outputDir, { recursive: true })
   const scratch = await mkdtemp(join(tmpdir(), 'ccm-verify-'))
+  const repo = join(scratch, 'source')
   const checks = []
   const report = {
     passed: false, dshVersion, suite, checks, screenshots: [], scenarios: [],
@@ -282,7 +288,15 @@ export async function verify(options) {
     await check('runtime-node', async () => {
       const [major, minor] = process.versions.node.split('.').map(Number)
       if (major < 24 || (major === 24 && minor < 9)) throw new Error('DSH verification requires Node.js >=24.9.0')
-      await realpath(repo)
+      await realpath(sourceRepo)
+    })
+    await check('snapshot-source', async () => {
+      // 开发 profile 可能直接 link 到工作树，验收的构建必须使用独立 lib/。
+      const source = await realpath(sourceRepo)
+      await cp(source, repo, {
+        recursive: true,
+        filter: path => path === source || SNAPSHOT_INPUTS.includes(path.slice(source.length + 1).split(sep)[0]),
+      })
     })
     let binary
     await check('install-dsh', async () => { binary = await dshBinary(dshVersion, scratch, environment) })

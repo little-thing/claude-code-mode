@@ -1,9 +1,9 @@
 /** conversation-header-menu：把会话 header 的「更多」菜单与「打开方式」搬到会话名后面。
  *
  * DSH 里这两块都是原生插件能力，但都没有「会话名后下拉」这个形态：
- *  - 「更多」由 `@deepseek-ai/dsh-session-log-export` 注册在
- *    `conversation.session.header.utilities`，自己渲染一个 ⋯ 按钮和菜单
- *    （复制会话为 Markdown / 下载 Session 日志 / 反馈）；
+ *  - 「更多」提供复制会话为 Markdown / 下载 Session 日志 / 反馈。
+ *    旧版由 `@deepseek-ai/dsh-session-log-export` 在 utilities 槽渲染按钮，
+ *    新版由会话标题栏在 utilities 槽之后渲染原生菜单按钮；
  *  - 「打开方式」由 `@deepseek-ai/dsh-client-ui-open-in-app` 注册在同一槽里，
  *    是主按钮 + chevron 的分裂按钮。
  *
@@ -14,7 +14,7 @@
  *  - 打开方式的应用清单来自宿主 `/open-in-app/apps`，打开动作调用
  *    `/open-in-app/open`，与原生按钮同一份数据；
  *  - 菜单是自绘弹出层，但文案优先复用原生 `session-log-download` 字典；
- *  - 原生 utilities 里的 ⋯ 与打开方式按钮由 CSS 隐藏，避免两个入口。
+ *  - 替代按钮挂载时，CSS 隐藏同一标题栏里的原生 ⋯ 和打开方式按钮。
  *
  * 与皮肤无关：按钮/菜单只引用 DSH 令牌；打开方式子菜单的图标来自宿主。
  */

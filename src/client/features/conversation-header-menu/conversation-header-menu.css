@@ -33,12 +33,13 @@
   outline-offset: 1px;
 }
 
-/* 同一份原生菜单现在从标题旁打开：
- *  - 右上角的原生 ⋯（ContextMenuButton）不再保留第二个入口；
- *  - 右上角的「打开方式」快捷按钮收进菜单里的子菜单。
- * 只命中会话 header（data-window-drag）内部，不碰文件树、会话行或右栏。 */
-header[data-window-drag] [class*='moreButton'],
-header[data-window-drag] [data-open-target='directory'] {
+/* 标题旁的替代入口挂载后，隐藏同一标题栏里的原生入口。
+ * 新版 DSH 把原生「更多操作」放在 utilities 槽之后，旧版使用 moreButton。 */
+header[data-window-drag]:has([data-ct-header-menu]) :is(
+  [data-slot='conversation.session.header.utilities'] + button[data-context-menu-trigger],
+  [class*='moreButton'],
+  [data-open-target='directory']
+) {
   display: none !important;
 }
 

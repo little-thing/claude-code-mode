@@ -4,6 +4,7 @@ import { join } from 'node:path'
 export const SCENARIOS = Object.freeze([
   { id: 'sidebar-mounted', feature: 'sidebar', parityIds: [1, 3], core: true, actions: '加载项目和合成会话', assertions: '插件列表可见、尺寸有效、没有 slot 错误', run: sidebar },
   { id: 'title-rename', feature: 'session-header', parityIds: [59], core: true, actions: '点击标题、Enter 保存、Esc 取消', assertions: '标题和侧栏同步，取消不提交', run: titleRename },
+  { id: 'session-header-menu-toggle', feature: 'session-header', parityIds: [], core: true, actions: '关闭并重新启用会话标题栏', assertions: '原生更多与标题下拉互斥，右侧面板更多始终可用', run: sessionHeaderMenu },
   { id: 'fork-tree-and-collapse', feature: 'sidebar', parityIds: [3, 10], core: true, actions: '从菜单分叉、折叠和展开', assertions: 'fork 挂到父会话下，折叠保留父行与摘要', run: forkTree },
   { id: 'split-open-refresh-close', feature: 'split-view', parityIds: [46, 48, 49], core: true, actions: '打开两屏、刷新、关闭另一屏', assertions: '会话身份和布局恢复，关闭保留原主屏', run: splitRestore },
   { id: 'theme-light-and-dark', feature: 'skin', parityIds: [], core: true, actions: '切换深浅主题并截图', assertions: '当前会话文字和背景可区分，界面没有越界', run: theme },
@@ -118,6 +119,49 @@ async function titleRename(context) {
   await expect(ui.row(ui.first.id)).toContainText('CCM 重命名已保存')
   await expect(editor).toHaveCount(0)
   await ui.capture('title-renamed')
+}
+
+async function sessionHeaderMenu(context) {
+  const { page, expect, baseURL } = context
+  const ui = controls(context)
+  const header = ui.shell(ui.first.id).locator('header[data-window-drag]')
+  const replacement = header.locator('[data-ct-header-menu]')
+  const panelMore = header.locator('[data-ct-sp-more]')
+  const nativeMore = header.getByRole('button', { name: /^(更多(?:操作|选项)?|More(?: actions| options)?)$/i })
+    .and(header.locator('button:not([data-ct-header-menu], [data-ct-sp-more])'))
+
+  const selectSession = async () => {
+    await ui.expand()
+    await ui.row(ui.first.id).click()
+    await expect(panelMore).toBeVisible()
+  }
+  const setHeaderEnabled = async (enabled) => {
+    const response = await page.request.put(new URL('/claude-code-mode/preferences', baseURL).href, {
+      data: { disabled: enabled ? [] : ['session-header'] },
+    })
+    expect(response.ok()).toBe(true)
+    await page.reload()
+    await dismissFirstUse(page)
+    await selectSession()
+  }
+
+  await selectSession()
+  await expect(replacement).toBeVisible()
+  await expect(nativeMore).toHaveCount(0)
+  await replacement.click()
+  await expect(page.locator('[data-ct-header-menu-panel]')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await setHeaderEnabled(false)
+  await expect(replacement).toHaveCount(0)
+  await expect(nativeMore).toBeVisible()
+  await nativeMore.click()
+  await expect(nativeMore).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+
+  await setHeaderEnabled(true)
+  await expect(replacement).toBeVisible()
+  await expect(nativeMore).toHaveCount(0)
 }
 
 async function forkTree(context) {

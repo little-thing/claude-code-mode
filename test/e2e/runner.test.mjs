@@ -67,8 +67,8 @@ test('merged issue regressions are discovered deterministically and symbolic lin
 
 test('core/full and exact scenario selection share a unique scenario manifest', () => {
   assert.equal(new Set(SCENARIOS.map(item => item.id)).size, SCENARIOS.length)
-  assert.equal(selectScenarios({ suite: 'core' }).length, 6)
-  assert.equal(selectScenarios({ suite: 'full' }).length, 10)
+  assert.equal(selectScenarios({ suite: 'core' }).length, 7)
+  assert.equal(selectScenarios({ suite: 'full' }).length, 11)
   assert.deepEqual(selectScenarios({ scenario: 'four-pane-grid' }).map(item => item.id), ['four-pane-grid'])
   assert.deepEqual(selectScenarios({ onlyRegression: true }), [])
   assert.throws(() => selectScenarios({ suite: 'other' }))
