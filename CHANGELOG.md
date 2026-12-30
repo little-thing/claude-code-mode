@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## [0.3.7] — 2026-12-29
+
+### Fixed
+
+- Allow installation on DSH `0.4.0-rc.2` after verifying the full Web suite. CI
+  runs the core suite on both `0.2.2-rc.1` and `0.4.0-rc.2`.
+
 ### Changed
 
 - README now lists `dsh-ide-git` and `dsh-notify-me` as related plugins. Each
