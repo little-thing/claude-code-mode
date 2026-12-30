@@ -7,7 +7,7 @@
 <a href="https://www.npmjs.com/package/claude-code-mode"><img alt="npm version" src="https://img.shields.io/npm/v/claude-code-mode" /></a>
 <a href="https://github.com/little-thing/claude-code-mode/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/little-thing/claude-code-mode" /></a>
 <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
-<a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="DSH 0.2.2-rc.1+" src="https://img.shields.io/badge/DSH-0.2.2--rc.1%2B-4d6bfe" /></a>
+<a href="#compatibility"><img alt="DSH compatibility" src="https://img.shields.io/badge/DSH-compatibility-4d6bfe" /></a>
 
 English · <a href="./README_ZH.md">简体中文</a>
 
@@ -73,8 +73,6 @@ Open **Plugins → Add plugin** in the app and enter `claude-code-mode`. The des
 
 Restart DSH if the plugin does not load by itself, then refresh the page.
 
-Requires DSH **0.2.2-rc.1** or newer; older hosts are rejected at install time.
-
 ## Related plugins
 
 - [dsh-ide-git](https://github.com/KannaKuron/dsh-ide-git): an IDE-grade Git window.
@@ -82,10 +80,12 @@ Requires DSH **0.2.2-rc.1** or newer; older hosts are rejected at install time.
 
 ## Compatibility
 
+This table describes the current source. Each npm release declares its own DSH support range.
+
 | DSH version | Status |
 |---|---|
-| `0.2.2-rc.1` and newer | Supported |
-| `< 0.2.2-rc.1` | Rejected at install time |
+| `>=0.2.2-rc.1 <0.3.0` | Supported |
+| `0.4.0-rc.2` | Supported and verified with the full Web suite |
 
 ## Changelog
 

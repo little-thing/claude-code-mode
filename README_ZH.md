@@ -7,7 +7,7 @@
 <a href="https://www.npmjs.com/package/claude-code-mode"><img alt="npm version" src="https://img.shields.io/npm/v/claude-code-mode" /></a>
 <a href="https://github.com/little-thing/claude-code-mode/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/little-thing/claude-code-mode" /></a>
 <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
-<a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="DSH 0.2.2-rc.1+" src="https://img.shields.io/badge/DSH-0.2.2--rc.1%2B-4d6bfe" /></a>
+<a href="#兼容性"><img alt="DSH 兼容性" src="https://img.shields.io/badge/DSH-compatibility-4d6bfe" /></a>
 
 <a href="./README.md">English</a> · 简体中文
 
@@ -73,8 +73,6 @@ dsh plugin --profile web add claude-code-mode@latest
 
 如果插件没有自动加载，重启 DSH，再刷新页面。
 
-需要 DSH **0.2.2-rc.1** 或更高版本，更低版本会在安装时被拒绝。
-
 ## 相关插件
 
 - [dsh-ide-git](https://github.com/KannaKuron/dsh-ide-git)：IDE 级 Git 工具窗口。
@@ -82,10 +80,12 @@ dsh plugin --profile web add claude-code-mode@latest
 
 ## 兼容性
 
+下表适用于当前源码。每个 npm 发布版本都有自己的 DSH 支持范围。
+
 | DSH 版本 | 状态 |
 |---|---|
-| `0.2.2-rc.1` 及更新 | 支持 |
-| `< 0.2.2-rc.1` | 安装时拒绝 |
+| `>=0.2.2-rc.1 <0.3.0` | 支持 |
+| `0.4.0-rc.2` | 支持，已通过 Web 全量测试 |
 
 ## 更新日志
 
