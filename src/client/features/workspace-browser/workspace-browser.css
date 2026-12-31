@@ -145,9 +145,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: calc(100% - 16px);
+  width: 100%;
   height: 36px;
-  margin: 0 14px 4px 2px;
+  margin: 0 0 4px;
   padding: 7px 8px;
   line-height: 20px;
   border: 0;
@@ -219,13 +219,15 @@
 }
 
 .ct-wb-row {
+  box-sizing: border-box;
+  width: 100%;
   position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   height: 32px;
-  margin: 2px 13px 0 8px;
-  padding: 0 4px;
+  margin: 2px 0 0;
+  padding: 0 4px 0 12px;
   border-radius: 6px;
   cursor: pointer;
   /* 会话标题比分组标题更清晰；具体色值由皮肤 --ct-wb-row-text 决定，
@@ -273,7 +275,7 @@
 }
 
 .ct-wb-row.is-child {
-  padding-inline-start: 22px;
+  padding-inline-start: 30px;
 }
 
 /* 一棵树只画一条连续树干；只有最后一个子项有横向连接线，且落在行的垂直中心。 */
@@ -281,7 +283,7 @@
 .ct-wb-summary::before {
   content: '';
   position: absolute;
-  inset-inline-start: 24px;
+  inset-inline-start: 32px;
   top: -2px;
   bottom: 0;
   width: 1px;
@@ -297,7 +299,7 @@
 .ct-wb-row.is-last-child::after {
   content: '';
   position: absolute;
-  inset-inline-start: 24px;
+  inset-inline-start: 32px;
   top: 50%;
   width: 14px;
   height: 1px;
@@ -567,9 +569,11 @@
 }
 
 .ct-wb-search-row {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   min-height: 44px;
   padding: 4px;
   border-radius: 6px;
@@ -713,9 +717,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: calc(100% - 16px);
+  width: 100%;
   height: 36px;
-  margin: 0 14px 4px 2px;
+  margin: 0 0 4px;
   padding: 7px 8px;
   border-radius: 6px;
   color: var(--dsw-alias-label-secondary);
@@ -1534,6 +1538,9 @@
   height: auto;
   min-height: 0;
   overflow: visible;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
 }
 
 /* 新版 DSH 把面板与工作区收进 scrollRegion/scrollArea；同样解除它们自己的滚动。 */
@@ -1558,13 +1565,54 @@
   min-height: 0;
 }
 
-/* 新壳的新建按钮外面多了一层 .newSessionRow + HOC 槽：行自己的边距保留，
- * 标记打在按钮上。按钮是 inline-size 容器，flex 项宽度必须由行给出，
- * 否则按内容收缩成 0 宽（只剩内边距），标题和快捷键全部看不见。 */
+/* 新壳的新建按钮外面多了一层 .newSessionRow + HOC 槽：标记打在按钮上，
+ * 按钮是 inline-size 容器，flex 项宽度必须由行给出，否则按内容收缩成 0 宽
+ * （只剩内边距），标题和快捷键全部看不见。行自身的左右 4px 外边距会让整行
+ * 比面板和列表窄一圈，展开态统一收回整列宽度。 */
+[data-ct-sidebar-root][data-ct-sidebar-collapsed='false'][data-ct-sidebar-native-scroll] :has(> [data-slot="sidebar.session.action"]) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 [data-ct-sidebar-root][data-ct-sidebar-collapsed='false'][data-ct-sidebar-native-scroll] [data-ct-sidebar-new] {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
+}
+
+/* 原生面板项也铺满工作区同一列宽：外层 panelEntry 负责整行底色，内层按钮
+ * 保留内容缩进；不依赖构建后的哈希类名。 */
+[data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] [data-ct-sidebar-panels] > * {
+  border-inline: 0;
+  background-clip: border-box;
+}
+
+[data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] [data-ct-sidebar-panels] > button {
+  border-inline: 0;
+  background-clip: border-box;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+[data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] [data-ct-sidebar-panels] > * > button:first-child {
+  border-inline: 0;
+  background-clip: border-box;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+[data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] [data-ct-sidebar-panels] > div > button:first-child {
+  padding-right: 41px;
+}
+
+@media (hover: hover) {
+  [data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] [data-ct-sidebar-panels] > div > button:first-child {
+    padding-right: 10px;
+  }
+}
+
+[data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] [data-ct-sidebar-panels] > * > button + button {
+  right: 3px;
 }
 
 [data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] .ct-wb {
@@ -1657,9 +1705,9 @@
 
 /* 搜索入口与新建/面板行左右对齐（同一列宽）。 */
 [data-ct-sidebar-root][data-ct-sidebar-collapsed='false'] .ct-wb-search-entry {
-  width: calc(100% - 8px);
+  width: 100%;
   margin-left: 0;
-  margin-right: 8px;
+  margin-right: 0;
 }
 
 /* 搜索入口初始文字与新建/面板行同色，hover 再提亮。 */
