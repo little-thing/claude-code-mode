@@ -962,7 +962,7 @@ function installSidebarShell() {
 
     // 重新查找时兼容「已包装」与「被 React 移回 root」两种位置。
     const newSession = root.querySelector('[data-ct-sidebar-new]') ?? findNewSessionButton(root)
-    const panels = root.querySelector('[data-ct-sidebar-panels]') ?? root.querySelector(':scope > nav')
+    const panels = root.querySelector('[data-ct-sidebar-panels]') ?? root.querySelector(':scope > nav') ?? root.querySelector('nav')
     const region = seat.parentElement
 
     // 新旧侧栏壳：老壳的面板导航与工作区座位直接挂在侧栏根下；0.2.2 起 DSH 把

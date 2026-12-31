@@ -79,6 +79,7 @@ Claude Code 怎么做、DSH 现在怎么做、我们这个插件做到哪了。
 | 64 | 后台任务入口与面板 | Claude 应用在右上角 view menu 勾选「后台任务」，内容进右侧 side pane；任务按运行中/已完成分组，可展开输出、停止、清空已完成 | 原生把 jobs 触发器放在会话 header actions（会话名旁），下拉里是任务列表 | ✅ | 新增 `conversation-side-panel/jobs-panel.js`：自绘右栏 tab（`kind: ct-jobs`），**不声明 `guide`**，所以不进 header 入口条，只从会话 header 最右「更多」进入；「更多」常驻，菜单 = 后台任务 toggle + 溢出的右栏入口；数据/动作走 `ctx.jobs`；原生 header jobs 触发器按 slot 注册项 id `job-list` 渲染为 `null`。未做：Claude 的 task chip / loading indicator 入口、子智能体作为 tasks pane 内子视图 |
 | 71 | 新会话页的右栏入口 | Claude 新建会话、还没发第一轮时，右上角就有一排面板入口（终端 / 浏览器 / 文件…），不需要先提交消息 | DSH 把「新会话」做成 blank session（有 sessionId），但 `conversation.header` 在 blank 阶段给 `conversation.session.header` 传 `hideChrome: true`，只渲染 corner，utilities 入口条不出现 | ✅ | `conversation-side-panel` 包装 `conversation.session.header.corner`：订阅 `sessions.list`，会话仍是 blank 时在 corner 渲染同一套入口条（`variant: 'blank'`）；后台任务等必须绑定会话内容的入口不渲染；「更多」只在入口溢出时出现；提交第一轮后 blank=false，入口条自动回到原生 utilities。真正的无会话 hero（冷启动未选工作区 / 归档当前会话）没有 corner，不渲染入口条 |
 | 72 | 右栏控件尺度统一 | 面板头、tab chip、图标按钮和弹出菜单与 header 入口按钮同一套观感（尺寸/字重一致） | pane 头 36px、tab 12px/400/26px、图标 13px，菜单行 32px/400，和 header 入口（30px、20px 图标）不一致 | ✅ | pane 头 43px；tab 30px 高、13px/500、16px 图标、圆角 8；图标按钮 30px、18px 图标；溢出菜单行 36px、13px/500、18px 图标、最小宽 220；jobs 面板的分区/停止/复制按钮同步放大。菜单 portal 到 body，尺寸写死（不依赖 `.ct-sp-root` 变量），颜色仍只用 DSH 令牌 |
+| 73 | 侧栏整列行宽统一 | 侧栏的搜索、项目、会话与原生新建/面板入口共用整列左右边界，层级只缩进行内内容；悬停与选中底色不忽宽忽窄 | 原生新建行有 4px 水平外边距，原生面板项有 3px 透明绘制边；0.2.2 工作区容器比 0.4.0 多 8px 宽度 | ✅ | 工作区行改为 `width:100%` + `box-sizing:border-box` + 零水平外边距，层级缩进放在行内 padding，树干与横向连接线同步平移；旧壳清掉区容器负外边距与左内边距；原生新建行收回水平外边距，面板行去掉透明边并铺满整列且保持内容缩进位置。`test/e2e/issue-3.spec.mjs` 在 DSH 0.4.0-rc.2 与 0.2.2-rc.1 实测顶部「更多」、新会话、插件、自动化任务、搜索、项目、父/子会话与折叠摘要左右偏差均 ≤1 CSS px |
 | 44 | 分屏 pane 右栏归属 | 分屏 pane 的右栏应取该 pane 自己 session 的状态；原本开就开、原本关就关；主屏状态不串 | 无 | ✅ | 去掉强制 `setExpanded(false)`；seat 只 materialize；每个 pane 用自己 sessionId 的 rightbar store；0.2.2 实测 A/B 两边各自保持自己的右栏状态 |
 | 43 | 分屏右栏全屏后收起 | 右栏全屏后收起侧栏，pane 应恢复显示会话主内容 | 无 | ✅ | 全屏 fill/hide 的 `:has` 选择器要求 `data-ct-overlay-rightbar-open="true"`；收起后 conversation 恢复 `display:flex`，右栏宽度归零 |
 | 42 | 分屏右栏归属与关闭入口 | 分屏 pane 的右栏取自己 session 的状态；关闭按钮在右上角最右，只在分屏出现，所有分屏屏都有 | 无 | ✅ | 不做全局默认收起，右栏状态跟随各自 session；关闭按钮包进原生 header corner（右栏开关之后）；`closeSession` 统一：overlay 关 pane，分屏 native 没有可删 pane 时走和「新会话」同一个入口；单屏不渲染关闭按钮 |
@@ -737,6 +738,14 @@ never 策略的语义是「需要审批的一律拒绝」，不是「什么都�
   8. 深色：`body[data-ds-dark-theme]` 下 pane 头、tab、图标按钮、菜单均按 DSH 令牌着色，无新增色值；`data-ct-sp-error` 全程为 0。
 - 证据：`/tmp/ct-sp-blank-header.png`（新会话 header 入口）、`/tmp/ct-sp-blank-panel.png`（新会话打开文件面板）、`/tmp/ct-sp-conversation-panel.png`（已有会话右栏）、`/tmp/ct-sp-more-menu.png`（更多菜单）、`/tmp/ct-sp-dark-panel.png`（深色）。
 - 边界与未做：无会话 hero（冷启动未选工作区 / 归档当前会话）没有 corner，入口条不渲染——此时没有 session/cwd，面板本身也没有可绑定内容；后台任务在 blank 会话按需求隐藏；分屏 240px 右栏下的新尺寸未单独复验（同一套 CSS，pane 头 43px 在 240px 内仍可放下 1 个 tab + 3 个图标按钮）。
+
+### 侧栏整列行宽统一（Issue #3）
+
+- 复现：DSH 0.4.0-rc.2、280px 侧栏、默认皮肤，展开夹具工作区并选中会话。顶部「更多」行盒为 `8 / 272 / 264`，原实现新会话 `12 / 268 / 256`、搜索 `8 / 264 / 256`、项目 `10 / 258 / 248`、会话 `16 / 259 / 243`；子行同样受行外边距影响，折叠摘要 `width:100%` 叠加上行外边距还会向右溢出。DSH 0.2.2-rc.1 的顶部「更多」/新会话/搜索已是 `8 / 272 / 264`，但项目 `10 / 266 / 256`、会话 `16 / 267 / 251`，且工作区容器向右多出 8px。
+- 根因：`.ct-wb-search-entry`、`.ct-wb-project`、`.ct-wb-row` 各自带不同水平外边距和 `calc()` 宽度覆盖；`.ct-wb-summary` 在 `.ct-wb-row` 外边距之上再叠加 `width:100%`；旧侧栏壳的工作区容器仍保留宿主的负外边距；原生新建行在 0.4.0 有 4px 水平外边距，原生面板行有 3px 透明绘制边。
+- 修复：统一工作区行的结构规则为 `width:100%`、`box-sizing:border-box`、零水平外边距，层级仅通过 `padding-inline-start` 表达；树干/横线随行盒原点调整以保持原位置；展开态把旧壳工作区容器收回内容列，原生新建行与面板入口也铺满同一列并保留原内容缩进。颜色、字体、圆角仍由皮肤控制。
+- 验证：新增 `test/e2e/issue-3.spec.mjs`，原代码在首项「新会话」即失败（左边界偏差 4px）；修复后在 DSH 0.4.0-rc.2 与 0.2.2-rc.1 上，对顶部「更多」基准比较新会话、插件、自动化任务、搜索、项目、父会话、子会话和折叠摘要，左右偏差均不超过 1 CSS px。
+- 边界：回归覆盖 280px 侧栏、默认皮肤与浅色主题；窗口缩放、深色主题和关闭皮肤沿用同一结构规则，没有单独加截图基线。行内按钮点击行为由既有核心场景继续覆盖。
 
 ## 复现记录模板
 

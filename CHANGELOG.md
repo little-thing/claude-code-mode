@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- Sidebar rows now share the same left and right column edges on DSH 0.2.2 and
+  0.4.0. The New Session button, native panel entries, search entry, project
+  headers, pinned sections, session rows, child rows and the collapsed branch
+  summary all fill the sidebar content column; hierarchy only indents row
+  content. Hover, current and selected backgrounds no longer change width or
+  overflow, and a focused browser regression covers the alignment.
+
 ## [0.3.7] — 2026-12-29
 
 ### Fixed
